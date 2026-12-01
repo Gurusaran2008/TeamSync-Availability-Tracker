@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}"><meta name="theme-color" content="#f4f7f5">
+  <title>{% block title %}Teamline{% endblock %} · Teamline</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+{% if current_user.is_authenticated %}
+<div class="app-frame" id="appFrame">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="{{ url_for('pages.dashboard') }}"><span class="brand-mark"><i class="bi bi-intersect"></i></span><span class="brand-name">teamline<span class="brand-period">.</span><small>PEOPLE OPERATIONS</small></span></a>
+    <div class="workspace-switch"><span class="workspace-symbol">T</span><span><b>Team workspace</b><small>Core operations</small></span><i class="bi bi-chevron-down"></i></div>
+    <nav class="side-nav" aria-label="Main navigation">
+      <span class="nav-caption">WORKSPACE</span>
+      <a class="nav-item {% if section=='dashboard' %}active{% endif %}" href="{{ url_for('pages.dashboard') }}"><i class="bi bi-grid-1x2"></i><span>Overview</span></a>
+      <a class="nav-item {% if section=='team' %}active{% endif %}" href="{{ url_for('pages.team') }}"><i class="bi bi-people"></i><span>People</span></a>
+      <a class="nav-item {% if section=='calendar' %}active{% endif %}" href="{{ url_for('pages.calendar') }}"><i class="bi bi-calendar3"></i><span>Calendar</span></a>
+      <a class="nav-item {% if section=='finder' %}active{% endif %}" href="{{ url_for('pages.finder') }}"><i class="bi bi-person-lines-fill"></i><span>Team finder</span><span class="nav-pill">NEW</span></a>
+      <a class="nav-item {% if section=='workload' %}active{% endif %}" href="{{ url_for('pages.workload') }}"><i class="bi bi-kanban"></i><span>Workload</span></a>
+      <a class="nav-item {% if section=='leave' %}active{% endif %}" href="{{ url_for('pages.leave') }}"><i class="bi bi-sun"></i><span>Time off</span></a>
+      <span class="nav-caption nav-caption-spaced">INSIGHTS</span>
+      <a class="nav-item {% if section=='analytics' %}active{% endif %}" href="{{ url_for('pages.analytics') }}"><i class="bi bi-bar-chart-line"></i><span>Analytics</span></a>
+      {% if current_user.is_admin %}<span class="nav-caption nav-caption-spaced">MANAGE</span>
+      <a class="nav-item {% if section=='admin' %}active{% endif %}" href="{{ url_for('pages.admin') }}"><i class="bi bi-sliders2"></i><span>Administration</span></a>{% endif %}
+    </nav>
+    <div class="sidebar-bottom"><div class="sidebar-help"><span class="help-orbit"><i class="bi bi-life-preserver"></i></span><div><b>Need a hand?</b><small>Visit the help center</small></div><i class="bi bi-arrow-up-right"></i></div>
+      <div class="account-row"><span class="avatar avatar-small avatar-ink">{{ current_user.email[0]|upper }}</span><span class="account-copy"><b>{{ current_user.employee.name if current_user.employee else current_user.email.split('@')[0] }}</b><small>{{ 'Administrator' if current_user.is_admin else 'Team member' }}</small></span><a class="icon-button" href="{{ url_for('pages.profile') }}" aria-label="My profile" title="My profile"><i class="bi bi-person-circle"></i></a><form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="icon-button" type="submit" aria-label="Sign out" title="Sign out"><i class="bi bi-box-arrow-right"></i></button></form></div>
+    </div>
+  </aside>
+  <section class="main-shell">
+    <header class="topbar"><button class="icon-button mobile-menu" id="mobileMenu" aria-label="Open navigation"><i class="bi bi-list"></i></button><div class="breadcrumbs"><span>Workspace</span><i class="bi bi-chevron-right"></i><b>{{ title|default('Overview') }}</b></div>
+      <div class="topbar-actions"><span class="live-indicator"><span></span> Live sync</span><button class="icon-button notification-button" id="notificationsButton" aria-label="Notifications"><i class="bi bi-bell"></i>{% if unread_notification_count %}<span class="notification-dot"></span>{% endif %}</button><button class="icon-button" id="themeToggle" aria-label="Switch theme"><i class="bi bi-moon-stars"></i></button><span class="topbar-divider"></span><a class="topbar-profile" href="{{ url_for('pages.profile') }}"><span class="avatar avatar-small avatar-mint">{{ current_user.email[0]|upper }}</span></a></div>
+    </header>
+    <main class="page-content" id="pageContent" data-view="{{ section }}" data-is-admin="{{ 'true' if current_user.is_admin else 'false' }}" data-employee-id="{{ current_user.employee.id if current_user.employee else '' }}">
+      <div class="loading-screen"><span class="spinner"></span><span>Preparing your workspace…</span></div>
+    </main>
+  </section>
+</div>
+<div class="toast-stack" id="toastStack" aria-live="polite"></div>
+<dialog class="modal-dialog" id="appModal"><div class="modal-content" id="modalContent"></div></dialog>
+<div class="overlay" id="mobileOverlay"></div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+<script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+{% else %}{% block public_content %}{% endblock %}{% endif %}
+</body></html>

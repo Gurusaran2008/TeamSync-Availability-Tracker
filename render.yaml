@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: teamline-availability-tracker
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: flask --app app db upgrade && gunicorn --workers 2 --threads 4 --timeout 120 --access-logfile - app:app
+    healthCheckPath: /health
+    disk:
+      name: teamline-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: FLASK_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_PATH
+        value: /var/data/team_availability.db
+      - key: UPLOAD_FOLDER
+        value: /var/data/uploads
+      - key: PUBLIC_BASE_URL
+        sync: false
